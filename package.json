@@ -1,0 +1,20 @@
+{
+  "name": "jeezys-home-budget",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Jeezy's Home Budget Solution: subscription budgeting app for individuals and families",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "helmet": "^8.0.0",
+    "mysql2": "^3.11.5"
+  }
+}

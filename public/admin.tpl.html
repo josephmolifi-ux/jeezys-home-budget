@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin · Jeezy's Home Budget Solution</title><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/site.css">
+<style>table{width:100%;border-collapse:collapse;font-size:14.5px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.tag{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;background:#eef2f6}.tag.p{background:#fde9e1;color:#a63c1c}.tag.ok{background:#e3f3ea;color:#127a52}
+select,input{min-height:38px;border:1px solid var(--line);border-radius:6px;padding:4px 8px;font:inherit}.btn{min-height:38px;padding:0 12px;font-size:14px}.scroll{overflow-x:auto}.kpis{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}.kpis div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 16px;min-width:150px}.kpis b{display:block;font-size:24px;color:var(--navy)}</style></head>
+<body><header class="top"><div class="wrap"><a class="brand" href="/app"><img src="/favicon.svg" alt=""><span><b>Jeezy's</b><small>Admin</small></span></a><nav><a class="btn ghost" href="/app">Back to app</a></nav></div></header>
+<main class="wrap" style="padding:24px 20px 60px">
+<div class="kpis" id="kpis"></div>
+<div class="card" style="margin-bottom:18px"><h2 style="font-size:20px;margin-bottom:10px">Payments</h2><p style="margin-top:0;color:var(--muted)">Check each payment against your Orange Money, MyZaka, Smega or bank statement using its reference, then mark it paid. The plan starts straight away.</p><div class="scroll"><table id="pays"></table></div></div>
+<div class="card" style="margin-bottom:18px"><h2 style="font-size:20px;margin-bottom:10px">Households</h2><div class="scroll"><table id="hh"></table></div></div>
+<div class="card"><h2 style="font-size:20px;margin-bottom:10px">Reset a password</h2><form id="rp" style="display:flex;gap:8px;flex-wrap:wrap"><input name="email" type="email" placeholder="Customer email" required style="min-width:260px"><button class="btn pri">Create temporary password</button></form><p id="rpOut" role="status"></p></div>
+<p id="msg" role="status" style="color:var(--bad)"></p>
+</main>
+<script>
+const CSRF='__CSRF__',$=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function api(u,m='GET',b){const r=await fetch(u,{method:m,headers:{'Content-Type':'application/json','X-CSRF':CSRF},body:b?JSON.stringify(b):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Error');return j}
+const NAMES={trial:'Trial',start:'Starter',family:'Family',pro:'Pro'};
+async function load(){
+  const d=await api('/api/admin/overview'),H=d.households,P=d.payments,pend=P.filter(p=>p.status==='pending');
+  const paid=P.filter(p=>p.status==='paid'),month=new Date().toISOString().slice(0,7);
+  $('kpis').innerHTML=`<div>Households<b>${H.length}</b></div><div>On trial<b>${H.filter(h=>h.tier==='trial').length}</b></div><div>Paying<b>${H.filter(h=>h.tier!=='trial'&&h.renews&&h.renews>=new Date().toISOString().slice(0,10)).length}</b></div><div>Waiting for payment<b>${pend.length}</b></div><div>Paid this month<b>P${paid.filter(p=>String(p.decided_at).slice(0,7)===month).reduce((t,p)=>t+Number(p.amount),0).toFixed(2)}</b></div>`;
+  $('pays').innerHTML='<tr><th>Date</th><th>Household</th><th>Plan</th><th>Method</th><th>Reference</th><th>Amount</th><th>Status</th><th></th></tr>'+(P.map(p=>`<tr><td>${esc(String(p.created_at).slice(0,16))}</td><td>${esc(p.household)}</td><td>${NAMES[p.tier]} (${p.billing==='annual'?'yearly':'monthly'})</td><td>${esc(p.method)}</td><td><b>${esc(p.reference)}</b></td><td>P${Number(p.amount).toFixed(2)}</td><td><span class="tag ${p.status==='pending'?'p':p.status==='paid'?'ok':''}">${p.status}</span></td><td>${p.status==='pending'?`<button class="btn pri" data-pay="${p.id}" data-d="paid">Mark paid</button> <button class="btn" data-pay="${p.id}" data-d="rejected">Reject</button>`:''}</td></tr>`).join('')||'<tr><td colspan="8">No payments yet.</td></tr>');
+  $('hh').innerHTML='<tr><th>Household</th><th>Owner</th><th>Logins</th><th>Joined</th><th>Last active</th><th>Plan</th><th>Renews / trial ends</th><th></th></tr>'+H.map(h=>`<tr><td>${esc(h.name)}</td><td>${esc(h.owner)}</td><td>${h.logins}</td><td>${esc(String(h.created_at).slice(0,10))}</td><td>${esc(String(h.last_active||'').slice(0,10))}</td>
+   <td><select data-tier="${h.id}" aria-label="Plan for ${esc(h.name)}">${Object.keys(NAMES).map(k=>`<option value="${k}"${h.tier===k?' selected':''}>${NAMES[k]}</option>`).join('')}</select> <span class="tag">${NAMES[h.effective]} access</span></td>
+   <td><input type="date" data-ren="${h.id}" value="${esc(h.renews||'')}" aria-label="Renews"> ${h.tier==='trial'?'<small>trial ends '+esc(h.trial_ends)+'</small>':''}</td><td><button class="btn" data-save="${h.id}">Save</button></td></tr>`).join('');
+}
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;$('msg').textContent='';
+  try{if(b.dataset.pay){b.disabled=true;await api('/api/admin/payment/'+b.dataset.pay,'POST',{decision:b.dataset.d});await load()}
+   if(b.dataset.save){const id=b.dataset.save;await api('/api/admin/household/'+id,'POST',{tier:document.querySelector(`[data-tier="${id}"]`).value,renews:document.querySelector(`[data-ren="${id}"]`).value});b.textContent='Saved';setTimeout(load,800)}}
+  catch(err){$('msg').textContent=err.message;b.disabled=false}});
+$('rp').addEventListener('submit',async e=>{e.preventDefault();try{const j=await api('/api/admin/reset-password','POST',{email:new FormData(e.target).get('email')});$('rpOut').innerHTML=`Temporary password: <b>${esc(j.temporary)}</b> — give it to the customer privately. They will choose a new one when they sign in.`}catch(err){$('rpOut').textContent=err.message}});
+load().catch(e=>$('msg').textContent=e.message);
+</script></body></html>

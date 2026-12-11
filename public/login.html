@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Log in · Jeezy's Home Budget Solution</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css"></head>
+<body style="min-height:100vh;background:linear-gradient(160deg,#12355b,#1d7268)">
+<header class="top" style="background:transparent"><div class="wrap"><a class="brand" href="/"><img src="/favicon.svg" alt=""><span><b>Jeezy's</b><small>Home Budget Solution</small></span></a></div></header>
+<main class="wrap" style="max-width:480px;padding-top:20px;padding-bottom:60px">
+<div class="card">
+ <div class="tabs" role="tablist"><button role="tab" id="tLogin" aria-selected="true" aria-controls="fLogin">Log in</button><button role="tab" id="tSign" aria-selected="false" aria-controls="fSign">Create account</button></div>
+ <form id="fLogin" novalidate>
+  <h1 style="font-size:24px;margin-bottom:16px">Welcome back</h1>
+  <div class="field"><label for="le">Email</label><input id="le" name="email" type="email" autocomplete="email" required></div>
+  <div class="field"><label for="lp">Password</label><input id="lp" name="password" type="password" autocomplete="current-password" required></div>
+  <p class="err" id="lErr" role="alert"></p>
+  <button class="btn pri" style="width:100%">Log in</button>
+  <p style="font-size:14px;color:var(--muted)">Forgot your password? Contact support and we'll send you a temporary one.</p>
+ </form>
+ <form id="fSign" hidden novalidate>
+  <h1 style="font-size:24px;margin-bottom:6px">Start your free trial</h1><p style="margin:0 0 16px;color:var(--muted)">14 days of Pro, free. No payment needed to start.</p>
+  <div class="field"><label for="sn">Your name</label><input id="sn" name="name" autocomplete="name" required></div>
+  <div class="field"><label for="sh">Household or budget name</label><input id="sh" name="household" placeholder="e.g. The Molefe home"></div>
+  <div class="field"><label for="se">Email</label><input id="se" name="email" type="email" autocomplete="email" required></div>
+  <div class="field"><label for="sp">Password (at least 8 characters)</label><input id="sp" name="password" type="password" autocomplete="new-password" minlength="8" required></div>
+  <label style="display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:4px 0 6px"><input type="checkbox" name="agree" style="width:20px;height:20px;margin-top:2px"> <span>I have read the <a href="/privacy" target="_blank">privacy notice</a> and agree to my budget being stored securely by Jeezy's Home Budget Solution.</span></label>
+  <p class="err" id="sErr" role="alert"></p>
+  <button class="btn pri" style="width:100%">Create account</button>
+ </form>
+</div></main>
+<script>
+const $=id=>document.getElementById(id);
+function show(sign){$('fLogin').hidden=sign;$('fSign').hidden=!sign;$('tLogin').setAttribute('aria-selected',!sign);$('tSign').setAttribute('aria-selected',sign);(sign?$('sn'):$('le')).focus()}
+$('tLogin').addEventListener('click',()=>show(false));$('tSign').addEventListener('click',()=>show(true));
+if(location.pathname==='/signup')show(true);
+async function send(form,url,errEl){
+  const b=form.querySelector('button.pri'),fd=new FormData(form),body=Object.fromEntries(fd);body.agree=fd.get('agree')==='on';
+  b.disabled=true;errEl.textContent='';
+  try{const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),credentials:'same-origin'});const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.error||'Something went wrong. Try again.');location.href=j.next||'/app'}
+  catch(e){errEl.textContent=e.message;b.disabled=false}
+}
+$('fLogin').addEventListener('submit',e=>{e.preventDefault();send(e.target,'/api/login',$('lErr'))});
+$('fSign').addEventListener('submit',e=>{e.preventDefault();send(e.target,'/api/signup',$('sErr'))});
+</script>
+</body></html>
