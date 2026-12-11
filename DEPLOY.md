@@ -1,9 +1,9 @@
 # Putting Jeezy's Home Budget Solution live on Spaceship
 
-You need: a Spaceship **Web Hosting** plan (Essential or higher — it includes cPanel, Node.js and MySQL), a domain, and this GitHub repository.
+You need: a Spaceship **Web Hosting** plan (Essential or higher — it includes cPanel, Node.js and MySQL), the domain **pulaplanner.com** (already registered at Spaceship), and this GitHub repository.
 
 ## 1. Point the domain at the hosting
-If you bought the domain at Spaceship, choose it when you set up the hosting plan; DNS is set for you. Wait until `https://yourdomain` shows the Spaceship placeholder page.
+When you buy the hosting plan, choose **pulaplanner.com** as its main domain; Spaceship sets the DNS for you. Wait until `http://pulaplanner.com` shows the Spaceship placeholder page (this can take up to an hour).
 
 ## 2. Turn on HTTPS
 cPanel → **SSL/TLS Status** → select the domain → **Run AutoSSL**. Wait until it shows a green padlock.
@@ -28,7 +28,7 @@ cPanel → **Setup Node.js App** → **Create Application**:
 - Node.js version: the newest 20.x or 22.x
 - Application mode: **Production**
 - Application root: `jeezys-home-budget`
-- Application URL: your domain (leave the path empty)
+- Application URL: `pulaplanner.com` (leave the path empty)
 - Application startup file: `server.js`
 
 Press **Create**.
@@ -44,6 +44,7 @@ On the same page, under **Environment variables**, add each line from `.env.exam
 | `DB_NAME` | the full database name from step 3 |
 | `DB_USER` | the full user name from step 3 |
 | `DB_PASSWORD` | the password from step 3 |
+| `CANONICAL_HOST` | `pulaplanner.com` (sends www.pulaplanner.com visitors to the main address) |
 | `ADMIN_EMAILS` | your email (you'll sign up with it to use `/admin`) |
 | `PAY_ORANGE`, `PAY_MYZAKA`, `PAY_SMEGA`, `PAY_BANK`, `PAY_CARD` | the payment details customers should pay into |
 
@@ -51,13 +52,14 @@ Press **Save**.
 
 ## 7. Install and start
 Still on the app's page: press **Run NPM Install**, wait for it to finish, then press **Restart**.
-Open `https://yourdomain` — you should see the home page. The database tables are created on the first start.
+Open `https://pulaplanner.com` — you should see the home page. The database tables are created on the first start.
 
 ## 8. Make yourself the admin
-Sign up on the site with the email you put in `ADMIN_EMAILS`, then open `https://yourdomain/admin`.
+Sign up on the site with the email you put in `ADMIN_EMAILS`, then open `https://pulaplanner.com/admin`.
 
 ## 9. Before you take real customers
 - Fill in the bracketed details in `public/privacy.html` and have it checked against Botswana's Data Protection Act.
+- Create the mailbox **support@pulaplanner.com** in cPanel → **Email Accounts** (the privacy notice and log-in page point customers to it).
 - Test a full sign-up → plan request → **Mark paid** cycle yourself.
 - In cPanel → **Backup**, make sure daily backups include the MySQL database.
 

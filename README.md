@@ -1,6 +1,6 @@
 # Jeezy's Home Budget Solution
 
-A subscription budgeting web app for individuals and families in Botswana: payslip and PAYE, income and expenses, bills, savings, goals and sinking funds, budget vs actual, clubs (Motshelo, birthday club), building projects, debt planning, net worth, reports and Excel export.
+Live at **https://pulaplanner.com** (once deployed). A subscription budgeting web app for individuals and families in Botswana: payslip and PAYE, income and expenses, bills, savings, goals and sinking funds, budget vs actual, clubs (Motshelo, birthday club), building projects, debt planning, net worth, reports and Excel export.
 
 ## What's in this repository
 

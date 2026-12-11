@@ -44,6 +44,12 @@ app.use(helmet({
   },
   hsts: PROD
 }));
+// send www. and other host names to the one main address (set CANONICAL_HOST=pulaplanner.com)
+const CANON = (process.env.CANONICAL_HOST || '').toLowerCase();
+app.use((req, res, next) => {
+  if (PROD && CANON && req.hostname && req.hostname.toLowerCase() !== CANON) return res.redirect(301, 'https://' + CANON + req.originalUrl);
+  next();
+});
 app.use(cookieParser());
 app.use(express.json({ limit: '3mb' }));
 
